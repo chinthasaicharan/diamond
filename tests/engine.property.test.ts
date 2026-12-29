@@ -63,7 +63,27 @@ describe('5.2 boulders', () => {
     expect(e.state.deaths).toBe(1)
     expect(e.state.boulderKilledThisTick).toBe(true)
   })
-  it('a resting boulder does not crush the explorer standing under it', () => {
+  it('a resting boulder does not crush briefly, then kills if you stay under it too long', () => {
+    const e = new TileEngine(makeLevel(['###', '#O#', '#@#', '# #', '###']))
+    for (let i = 0; i < 5; i++) e.tick(140)   // 700ms: still safe
+    expect(e.state.hearts).toBe(3)
+    e.tick(800)                               // 1500ms total: crushes player
+    expect(e.state.hearts).toBe(2)
+    expect(e.state.deaths).toBe(1)
+    expect(e.state.boulderKilledThisTick).toBe(true)
+  })
+  it('stepping out from under a resting boulder resets the crush timer', () => {
+    const e = new TileEngine(makeLevel(['####', '#OO#', '#@.#', '####']))
+    e.tick(1200)
+    expect(e.state.hearts).toBe(3)
+    e.requestMove('right')                    // move under the second boulder: timer resets
+    e.tick(1200)                              // 2400ms total, 1200ms under current boulder
+    expect(e.state.hearts).toBe(3)
+    e.tick(300)                               // 1500ms under current boulder: crushes player
+    expect(e.state.hearts).toBe(2)
+    expect(e.state.boulderKilledThisTick).toBe(true)
+  })
+  it('stepping down lets a resting boulder fall and crush the explorer below', () => {
     const e = new TileEngine(makeLevel(['###', '#O#', '#@#', '# #', '###']))
     for (let i = 0; i < 5; i++) e.tick(140)
     expect(e.state.hearts).toBe(3)

@@ -5,6 +5,8 @@ import { parseGrid } from './levelLoader'
 const HEARTS_START = 3
 /** Time for a boulder to fall one cell. */
 export const GRAVITY_STEP_MS = 140
+/** Time the player can stand directly under a resting boulder before it crushes them. */
+export const BOULDER_HOLD_KILL_MS = 1500
 
 // Timed traps
 export const SPIKE_WARN_MS = 450
@@ -64,6 +66,7 @@ export class TileEngine {
   private _plates: Position[] = []
   private _gates: Position[] = []
   private _gravityAcc = 0
+  private _underBoulderMs = 0
   private _spikes = new Map<string, SpikeCell>()
   private _vents: Position[] = []
 
@@ -253,7 +256,32 @@ export class TileEngine {
     }
     if (steps === 3) this._gravityAcc = 0
     this._state.gravityProgress = Math.min(1, this._gravityAcc / GRAVITY_STEP_MS)
+    if (this._state.status === 'playing') this._advanceUnderBoulder(dtMs)
     return this._state
+  }
+
+  private _isUnderBoulder(): boolean {
+    const { x, y } = this._state.player
+    return y > 0 && this._state.grid[y - 1][x] === Tile.Boulder
+  }
+
+  private _advanceUnderBoulder(dtMs: number) {
+    if (!this._isUnderBoulder()) {
+      this._underBoulderMs = 0
+      return
+    }
+    this._underBoulderMs += dtMs
+    if (this._underBoulderMs < BOULDER_HOLD_KILL_MS) return
+    const { x, y } = this._state.player
+    const grid = this._state.grid
+    this._killPlayer()
+    if (boulderCanEnter(grid[y][x])) {
+      grid[y][x] = Tile.Boulder
+      grid[y - 1][x] = this._floorAt(x, y - 1)
+      this._state.fallingBoulders.add(`${x},${y}`)
+      this._updatePlates()
+    }
+    this._state.boulderKilledThisTick = true
   }
 
   // ── Timed traps ────────────────────────────────────────────────────────────
@@ -399,6 +427,7 @@ export class TileEngine {
   private _killPlayer() {
     this._state.hearts--
     this._state.deaths++
+    this._underBoulderMs = 0
     const { x, y } = this._state.player
     this._state.grid[y][x] = this._floorAt(x, y)
 
@@ -412,6 +441,7 @@ export class TileEngine {
   }
 
   private _movePlayer(fx: number, fy: number, tx: number, ty: number) {
+    this._underBoulderMs = 0
     this._state.grid[ty][tx] = Tile.Player
     this._state.grid[fy][fx] = this._floorAt(fx, fy)
     this._state.player = { x: tx, y: ty }
