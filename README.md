@@ -1,1 +1,1 @@
-# personal-site
+# Diamond Rush Game Repo
