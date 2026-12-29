@@ -118,11 +118,11 @@ export class TitleScene implements Scene {
     const subA = clamp01((t - 0.5) / 0.5)
     ctx.save()
     ctx.globalAlpha = subA
-    pxText(ctx, 'PERSONAL SITE', cx, subY, { size: subSize, color: '#9be4ff', align: 'center', outline: INK, shadow: '#1a4a66' })
+    pxText(ctx, 'MADE BY CHARAN', cx, subY, { size: subSize, color: '#9be4ff', align: 'center', outline: INK, shadow: '#1a4a66' })
     ctx.restore()
     // dividers either side of the subtitle
     if (subA > 0.5) {
-      const sw = 13 * fontSize(subSize) / 2
+      const sw = 14 * fontSize(subSize) / 2
       const bw = Math.min(sw * 0.5, w * 0.12)
       ctx.fillStyle = INK
       ctx.fillRect(cx - sw - 8 * u - bw, subY + fontSize(subSize) / 2 - u, bw, u * 3)
