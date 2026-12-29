@@ -3,23 +3,21 @@ import type { SceneManager } from './sceneManager'
 import type { AppContext } from '../main'
 import { WorldMapScene } from './worldMapScene'
 import { TitleScene } from './titleScene'
-import { ProfileOverlayScene } from './profileOverlayScene'
 import { ContactScene } from './contactScene'
 import { runMiningAnimation, type MiningState } from '../render/miningAnimation'
-import { drawPurpleDiamond, drawChest, drawLetter } from '../render/sprites'
+import { drawPurpleDiamond, drawLetter } from '../render/sprites'
 import { menuBackdrop } from '../render/pixel/menuBackdrop'
 import {
   pxText, drawCard, drawPointer, drawDivider, unitFor, approach, easeOutCubic, inRect, fitSize,
   GOLD_LIGHT, INK, TONES,
 } from '../render/pixel/ui'
 
-type MenuChoice = 'play' | 'details' | 'contact'
+type MenuChoice = 'play' | 'contact'
 
 interface Item { choice: MenuChoice; label: string; sub: string; tone: string }
 const ITEMS: Item[] = [
-  { choice: 'play',    label: 'PLAY',        sub: 'UNLOCK THROUGH ADVENTURE', tone: 'angkor' },
-  { choice: 'details', label: 'SEE DETAILS', sub: 'BROWSE PROFILE DIRECTLY',  tone: 'bavaria' },
-  { choice: 'contact', label: 'CONTACT ME',  sub: 'SEND FEEDBACK OR SAY HI',  tone: 'tibet' },
+  { choice: 'play',    label: 'PLAY',        sub: 'START THE ADVENTURE',     tone: 'angkor' },
+  { choice: 'contact', label: 'CONTACT ME',  sub: 'SEND FEEDBACK OR SAY HI', tone: 'tibet' },
 ]
 
 /** One column on phones and narrow windows; side by side when there is width or too little height. */
@@ -31,8 +29,8 @@ export class StartMenuScene implements Scene {
   private _selected: MenuChoice = 'play'
   private _animating = false
   private _t = 0
-  private _sel = [1, 0, 0]          // eased hover amount per item
-  private _press = [0, 0, 0]
+  private _sel = [1, 0]             // eased hover amount per item
+  private _press = [0, 0]
   private _pressed = -1          // item index held down by pointer
   private _fx: MiningState | null = null
   private _fxIndex = -1
@@ -130,7 +128,6 @@ export class StartMenuScene implements Scene {
       const ix = stacked ? card.x + 6 * u : Math.round(card.x + card.w / 2 - its / 2)
       const iy = stacked ? Math.round(card.y + card.h / 2 - its / 2) + bob : card.y + 6 * u + bob
       if (it.choice === 'play') drawPurpleDiamond(ctx, ix, iy, its, 'angkor', t)
-      else if (it.choice === 'details') drawChest(ctx, ix, iy, its, 'bavaria')
       else drawLetter(ctx, ix, iy, its, 'tibet')
 
       const tx = stacked ? ix + its + 6 * u : card.x + card.w / 2
@@ -212,8 +209,6 @@ export class StartMenuScene implements Scene {
       this._animating = false
       if (choice === 'play') {
         this._sm.replace(new WorldMapScene(this._sm, this._app))
-      } else if (choice === 'details') {
-        this._sm.replace(new ProfileOverlayScene(this._sm, this._app, null))
       } else {
         this._sm.replace(new ContactScene(this._sm, this._app))
       }

@@ -86,7 +86,7 @@ describe('5.9 smoke: scenes render without throwing and draw something', () => {
 })
 
 describe('5.8 example tests', () => {
-  it('start menu offers Play, See Details and Contact Me', () => {
+  it('start menu offers Play and Contact Me', () => {
     const { sm, app, ctx, calls } = setup()
     const texts: string[] = []
     const orig = ctx.fillText?.bind(ctx)
@@ -102,7 +102,7 @@ describe('5.8 example tests', () => {
     scene.enter(); scene.update(0.1); scene.render(recorder, 800, 600)
     const all = texts.join(' ').toUpperCase()
     expect(all).toContain('PLAY')
-    expect(all).toContain('SEE DETAILS')
+    expect(all).not.toContain('SEE DETAILS')
     expect(all).toContain('CONTACT ME')
     void calls
   })
@@ -114,7 +114,7 @@ describe('5.8 example tests', () => {
     scene.enter()
     const seen = [selected()]
     for (const dir of ['right', 'down', 'right', 'left', 'up', 'left']) { input.emit({ kind: 'move', dir }); seen.push(selected()) }
-    expect(seen).toEqual(['play', 'details', 'contact', 'contact', 'details', 'play', 'play'])
+    expect(seen).toEqual(['play', 'contact', 'contact', 'contact', 'play', 'play', 'play'])
     scene.exit()
   })
 
