@@ -55,23 +55,35 @@ function boot() {
 
   const app: AppContext = { gameCanvas, bgCanvas, levels, entries, saveRepo, input }
 
-  // Size canvases to viewport
+  // Size canvases to visible viewport (visualViewport handles mobile browser bars)
+  function getViewportSize() {
+    const vv = window.visualViewport
+    return {
+      w: Math.round(vv ? vv.width : window.innerWidth),
+      h: Math.round(vv ? vv.height : window.innerHeight),
+    }
+  }
+
   function getControlsH() {
     // Read the actual rendered height of whichever bar is visible
     const kbBar    = document.getElementById('keyboard-hints')
     const touchBar = document.getElementById('touch-controls')
-    if (touchBar && touchBar.classList.contains('visible')) return touchBar.offsetHeight
+    if (touchBar && touchBar.classList.contains('visible')) {
+      const h = Math.ceil(touchBar.getBoundingClientRect().height)
+      if (h > 0) return h
+    }
     if (kbBar && kbBar.offsetHeight > 0) return kbBar.offsetHeight
     return 88
   }
 
   function resize() {
     const controlsH = getControlsH()
-    const w = window.innerWidth
-    const h = window.innerHeight - controlsH
+    const { w, h: vh } = getViewportSize()
+    const h = Math.max(1, vh - controlsH)
 
-    // Keep CSS variable in sync so ui-root and other elements size correctly
+    // Keep CSS variable in sync so ui-root and overlays size correctly
     document.documentElement.style.setProperty('--controls-h', `${controlsH}px`)
+    document.documentElement.style.setProperty('--game-h', `${h}px`)
 
     gameCanvas.width  = w
     gameCanvas.height = h
@@ -88,7 +100,10 @@ function boot() {
   const sm = new SceneManager(ctx, window.innerWidth, window.innerHeight)
 
   resize()
+  requestAnimationFrame(resize)
   window.addEventListener('resize', resize)
+  window.addEventListener('orientationchange', resize)
+  window.visualViewport?.addEventListener('resize', resize)
 
   // Wire pointer input -> top scene (hover, press, click/tap)
   type PointerScene = {

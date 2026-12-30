@@ -13,8 +13,9 @@
   --dr-hint-bg: rgba(10,10,10,0.82);
   --dr-hint-border: #e2b96f44;
   --font-retro: 'Press Start 2P', monospace;
-  --controls-h: 88px;      /* overridden by JS on touch devices */
+  --controls-h: 88px;      /* synced by JS to rendered controls bar height */
   --game-h: calc(100vh - var(--controls-h));
+  --game-h: calc(100dvh - var(--controls-h));
 }
 
 html, body {
@@ -24,13 +25,15 @@ html, body {
   background: var(--dr-black);
   color: var(--dr-gold);
   font-family: var(--font-retro);
+  overscroll-behavior: none;
 }
 
 /* ─── App shell ─────────────────────────────────────────────────── */
 #app {
   position: relative;
-  width: 100vw;
+  width: 100%;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -139,13 +142,15 @@ kbd:active, kbd.pressed {
   position: fixed;
   bottom: 0;
   left: 0;
+  right: 0;
   width: 100%;
-  height: var(--controls-h);
+  height: auto;
   z-index: 100;
   display: none;              /* shown via JS on touch devices */
   align-items: center;
   justify-content: space-between;
-  padding: 8px 16px;
+  gap: 8px;
+  padding: 10px max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: var(--dr-hint-bg);
   border-top: 2px solid var(--dr-hint-border);
 }
@@ -262,8 +267,24 @@ kbd:active, kbd.pressed {
 /* ─── Responsive: swap hints ↔ touch controls ───────────────────── */
 /* On touch devices: hide keyboard hints, set the taller controls height */
 @media (hover: none) and (pointer: coarse) {
-  :root { --controls-h: 148px; }
+  :root { --controls-h: 158px; }
   #keyboard-hints { display: none !important; }
+}
+
+@media (max-width: 400px) {
+  #touch-controls {
+    padding: 8px max(10px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 6px;
+  }
+  .dpad {
+    grid-template-columns: repeat(3, 42px);
+    grid-template-rows: repeat(3, 42px);
+    gap: 2px;
+  }
+  .touch-side-right { gap: 6px; }
+  .action-btn { width: 54px; height: 54px; }
+  .touch-back { width: 48px; height: 48px; }
+  .touch-restart { width: 44px; height: 44px; }
 }
 
 @media (hover: hover) and (pointer: fine) {
