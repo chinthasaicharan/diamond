@@ -88,8 +88,8 @@ html, body {
   z-index: 100;
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 24px;
+  justify-content: space-between;
+  gap: 12px;
   background: #0a0604;
   border-top: 4px solid #5a3a14;
   box-shadow: inset 0 2px 0 #a07a3e;
@@ -148,8 +148,8 @@ kbd:active, kbd.pressed {
   z-index: 100;
   display: none;              /* shown via JS on touch devices */
   align-items: center;
-  justify-content: center;
-  gap: 24px;
+  justify-content: space-between;
+  gap: 12px;
   padding: 10px max(16px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   background: var(--dr-hint-bg);
   border-top: 2px solid var(--dr-hint-border);
@@ -200,18 +200,19 @@ kbd:active, kbd.pressed {
 .dpad-right  { grid-column: 3; grid-row: 2; }
 .dpad-down   { grid-column: 2; grid-row: 3; }
 
-/* Right side: big OK button over labeled BACK / RESET row */
+/* Middle side: OK button */
+.touch-side-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Right side: BACK & RESET stacked vertically */
 .touch-side-right {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: center;
-  gap: 10px;
-}
-
-.touch-utility-row {
-  display: flex;
-  align-items: center;
   gap: 10px;
 }
 
@@ -303,8 +304,8 @@ kbd:active, kbd.pressed {
 
 @media (max-width: 400px) {
   #touch-controls {
-    padding: 8px max(12px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
-    gap: 12px;
+    padding: 8px max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+    gap: 8px;
   }
   .dpad {
     grid-template-columns: repeat(3, 50px);
@@ -312,7 +313,6 @@ kbd:active, kbd.pressed {
     gap: 4px;
   }
   .touch-side-right { gap: 8px; }
-  .touch-utility-row { gap: 8px; }
   .action-btn { width: 68px; height: 68px; font-size: 10px; }
   .touch-back,
   .touch-restart {
