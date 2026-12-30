@@ -77,8 +77,16 @@
         </div>
         <div class="touch-side touch-side-right">
           <button class="action-btn" id="touch-action" aria-label="Action">OK</button>
-          <button class="action-btn touch-back"    id="touch-back"    aria-label="Back / Menu">◀ BACK</button>
-          <button class="action-btn touch-restart" id="touch-restart" aria-label="Restart level">↺</button>
+          <div class="touch-utility-row">
+            <button class="action-btn touch-back" id="touch-back" aria-label="Back / Menu">
+              <span class="touch-btn-icon" aria-hidden="true">◀</span>
+              <span class="touch-btn-tag">BACK</span>
+            </button>
+            <button class="action-btn touch-restart" id="touch-restart" aria-label="Reset game / restart level">
+              <span class="touch-btn-icon" aria-hidden="true">↺</span>
+              <span class="touch-btn-tag">RESET</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
